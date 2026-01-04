@@ -82,13 +82,10 @@ const allQuestions = [
 ];
 
 // Função para tocar áudio
-const playSound = (isCorrect: boolean) => {
-  const audioPath = isCorrect ? "/audio/acerto.mp3" : "/audio/erro.mp3";
-  const audio = new Audio(audioPath);
+const playAudio = (file: string) => {
+  const audio = new Audio(file);
   audio.volume = 0.5;
-  audio.play().catch(() => {
-    // Ignora erro se áudio não existir ainda
-  });
+  audio.play().catch(() => {});
 };
 
 const Quiz = () => {
@@ -100,6 +97,8 @@ const Quiz = () => {
   const [showVictoryModal, setShowVictoryModal] = useState(false);
 
   const startQuiz = () => {
+    playAudio("/gota.mp3"); // 🔊 som ao iniciar
+  
     const shuffled = [...allQuestions].sort(() => Math.random() - 0.5);
     const selected = shuffled.slice(0, 5);
     setCurrentQuiz(selected);
@@ -110,38 +109,39 @@ const Quiz = () => {
     setShowVictoryModal(false);
   };
 
-  const handleAnswer = (answerIndex: number) => {
-    const isCorrect = answerIndex === currentQuiz[currentQuestion].answer;
-    
-    // Toca o som de acerto ou erro
-    playSound(isCorrect);
 
+  const handleAnswer = (answerIndex: number) => {
+    playAudio("/gota.mp3"); // 🔊 som ao clicar
+  
+    const isCorrect = answerIndex === currentQuiz[currentQuestion].answer;
+  
     const newAnswers = [...selectedAnswers];
     newAnswers[currentQuestion] = answerIndex;
     setSelectedAnswers(newAnswers);
-
+  
     if (currentQuestion < currentQuiz.length - 1) {
       setTimeout(() => {
         setCurrentQuestion(currentQuestion + 1);
       }, 500);
     } else {
       setTimeout(() => {
-        // Verifica se acertou 100%
-        const finalAnswers = [...newAnswers];
         let correctCount = 0;
         currentQuiz.forEach((q, index) => {
-          if (finalAnswers[index] === q.answer) {
-            correctCount++;
-          }
+          if (newAnswers[index] === q.answer) correctCount++;
         });
-
+  
         if (correctCount === currentQuiz.length) {
+          playAudio("/acerto.mp3"); // VITÓRIA 🎉
           setShowVictoryModal(true);
+        } else {
+          playAudio("/erro.mp3"); // ERRO ❌
         }
+  
         setShowResults(true);
       }, 500);
     }
   };
+
 
   const calculateScore = () => {
     let correct = 0;
@@ -180,7 +180,7 @@ const Quiz = () => {
             {/* Animação GIF de vitória */}
             <div className="mb-6 rounded-lg overflow-hidden">
               <img
-                src="/video/anim.gif"
+                src="/anim.gif"
                 alt="Animação de vitória"
                 className="w-full h-auto max-h-48 object-contain mx-auto"
               />
